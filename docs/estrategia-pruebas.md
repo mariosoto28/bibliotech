@@ -16,7 +16,7 @@
 | Unitarias | JUnit 5 (AAA, `@ParameterizedTest`) | 31 | Las reglas RN-01 y RN-02 son las que más cambian y más combinaciones tienen (vacío, nulo, espacios, bordes 0/−1, 7/8/9 dígitos). Son pruebas de milisegundos, así que conviene cubrir todos los casos aquí. |
 | Camino básico | JUnit 5 + Mockito | 8 | Exactamente una prueba por camino independiente: V(G)=5 en `registrarPrestamo()` y V(G)=3 en `devolverLibro()`. |
 | Dobles de prueba | Mockito (`@Mock`, `@InjectMocks`, `verify`, `never()`) | 17 | Comprueban las interacciones: que un rechazo **nunca** llame a `save` y que el éxito guarde una sola vez. No necesitan base de datos. |
-| Controlador | `@WebMvcTest` + MockMvc | 14 | Verifican el contrato HTTP (200/201/400/404/409 y el cuerpo `{status, mensaje}`) con el servicio simulado. |
+| Controlador | `@WebMvcTest` + MockMvc | 14 | Verifican el contrato HTTP (200/201/400/404 y el cuerpo `{status, mensaje}`) con el servicio simulado. |
 | Integración | `@SpringBootTest` + H2 | 8 | Pocas porque son las más lentas del backend (~10 s). Cubren lo que los mocks no ven: la transacción real (los ejemplares bajan y suben en la BD) y la concurrencia (hallazgo H-01). |
 | Frontend | Angular TestBed + HttpTestingController | 22 | Validaciones del formulario, renderizado de la lista y peticiones HTTP de las dos pantallas. |
 | API | Postman + Newman | 16 requests | Contrato público de la API contra el backend desplegado, incluidos los casos de error. |
@@ -46,5 +46,5 @@ JaCoCo con umbral obligatorio del 80 % de líneas **y** de ramas (`mvn verify` f
 | `cd backend && mvn test` | Unitarias, camino básico, Mockito y @WebMvcTest (70 pruebas) |
 | `cd backend && mvn verify` | Lo anterior + @SpringBootTest (8) + reporte y umbral JaCoCo |
 | `cd frontend && ng test --watch=false --code-coverage` | 22 pruebas Angular con cobertura |
-| `cd e2e && npx cypress run` | 3 flujos E2E (con backend y frontend levantados) |
+| `npx cypress run` (en la raíz) | 3 flujos E2E (con backend y frontend levantados) |
 | `newman run postman/coleccion.json` | 16 requests de API (con backend en el puerto 8080) |

@@ -62,7 +62,7 @@ public Prestamo registrarPrestamo(Long estudianteId, Long libroId) {
 | C4 | 1-2-4-6-8-9-11 | V | V | V | F | estudiante con 3 préstamos activos | 400 "ya tiene 3 préstamos" | `camino4_limiteDePrestamos` |
 | C5 | 1-2-4-6-8-10-11 | V | V | V | V | libro con 2 ejemplares, estudiante con 2 activos (borde) | 201, préstamo ACTIVO, ejemplares 2 → 1 | `camino5_prestamoExitoso` |
 
-Archivo: `backend/src/test/java/pe/edu/upeu/bibliotech/unitarias/CaminoBasicoRegistrarPrestamoTest.java`
+Archivo: `backend/src/test/java/unitarias/CaminoBasicoRegistrarPrestamoTest.java`
 
 ---
 
@@ -114,4 +114,4 @@ public Prestamo devolverLibro(Long prestamoId) {
 | C2 | 1-2-4-5-7 | V | F | préstamo DEVUELTO | 400 "ya fue devuelto", ejemplares sin cambio | `camino2_prestamoYaDevuelto` |
 | C3 | 1-2-4-6-7 | V | V | préstamo ACTIVO de un libro con 0 ejemplares | 200, DEVUELTO, ejemplares 0 → 1 | `camino3_devolucionExitosa` |
 
-Archivo: `backend/src/test/java/pe/edu/upeu/bibliotech/unitarias/CaminoBasicoDevolverLibroTest.java`
+Archivo: `backend/src/test/java/unitarias/CaminoBasicoDevolverLibroTest.java`
