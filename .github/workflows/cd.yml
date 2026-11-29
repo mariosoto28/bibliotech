@@ -1,0 +1,133 @@
+name: CD
+
+# Se ejecuta al integrar en main (despues de que CI aprobo el pull request).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write   # publicar imagenes en ghcr.io con el GITHUB_TOKEN del workflow
+
+concurrency:
+  group: cd-produccion
+  cancel-in-progress: false
+
+env:
+  IMAGEN_BACKEND: ghcr.io/mariosoto28/bibliotech-backend
+  IMAGEN_FRONTEND: ghcr.io/mariosoto28/bibliotech-frontend
+
+jobs:
+  version:
+    name: Version semantica
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      sha: ${{ steps.v.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        name: Leer la version del pom.xml (fuente unica de verdad)
+        run: |
+          VERSION=$(grep -m1 -oP '(?<=<version>)[0-9]+\.[0-9]+\.[0-9]+(?=</version>)' <(sed -n '/<artifactId>bibliotech<\/artifactId>/,$p' backend/pom.xml))
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "Version: v$VERSION (${GITHUB_SHA::7})"
+
+  publicar:
+    name: Publicar imagen ${{ matrix.componente }}
+    runs-on: ubuntu-latest
+    needs: version
+    strategy:
+      matrix:
+        componente: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login en GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Etiquetas (v1.0.0, 1.0.0, latest y sha)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/mariosoto28/bibliotech-${{ matrix.componente }}
+          tags: |
+            type=raw,value=v${{ needs.version.outputs.version }}
+            type=raw,value=${{ needs.version.outputs.version }}
+            type=raw,value=latest
+            type=raw,value=${{ needs.version.outputs.sha }}
+          labels: |
+            org.opencontainers.image.title=bibliotech-${{ matrix.componente }}
+            org.opencontainers.image.version=v${{ needs.version.outputs.version }}
+
+      - name: Build multi-stage y push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.componente }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.componente }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.componente }}
+
+  desplegar:
+    name: Desplegar en Render (HTTPS)
+    runs-on: ubuntu-latest
+    needs: [version, publicar]
+    # Se omite hasta que los servicios de Render y las variables URL_* esten configurados
+    if: vars.URL_FRONTEND != ''
+    environment:
+      name: produccion
+      url: ${{ vars.URL_FRONTEND }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Desplegar backend con la imagen de este commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND }}
+          IMAGEN: ${{ env.IMAGEN_BACKEND }}:${{ needs.version.outputs.sha }}
+        run: |
+          curl -fsS -X POST "$HOOK&imgURL=$(jq -rn --arg v "$IMAGEN" '$v|@uri')" -o /dev/null
+          echo "Backend -> $IMAGEN"
+
+      - name: Esperar a que el backend responda (health UP)
+        env:
+          URL: ${{ vars.URL_BACKEND }}
+        run: |
+          sleep 60
+          for i in $(seq 1 40); do
+            if curl -fsS "$URL/actuator/health" | grep -q '"UP"'; then echo "Backend UP"; exit 0; fi
+            echo "Esperando backend ($i)..."; sleep 15
+          done
+          echo "El backend no respondio"; exit 1
+
+      - name: Desplegar frontend con la imagen de este commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_FRONTEND }}
+          IMAGEN: ${{ env.IMAGEN_FRONTEND }}:${{ needs.version.outputs.sha }}
+        run: |
+          curl -fsS -X POST "$HOOK&imgURL=$(jq -rn --arg v "$IMAGEN" '$v|@uri')" -o /dev/null
+          echo "Frontend -> $IMAGEN"
+
+      - name: Prueba de humo por HTTPS (frontend -> backend)
+        env:
+          URL: ${{ vars.URL_FRONTEND }}
+        run: |
+          sleep 45
+          for i in $(seq 1 30); do
+            if curl -fsS "$URL/api/libros" -o /dev/null; then
+              echo "OK: $URL/api/libros responde por HTTPS a traves del frontend"
+              curl -fsS -o /dev/null -w "Frontend: %{http_code}\n" "$URL/libros"
+              exit 0
+            fi
+            echo "Esperando frontend ($i)..."; sleep 15
+          done
+          echo "La prueba de humo fallo"; exit 1
