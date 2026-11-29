@@ -80,6 +80,24 @@ class PrestamoControllerTest {
     }
 
     @Test
+    @DisplayName("POST /api/prestamos sin estudianteId -> 400 y no llama al servicio")
+    void registrarSinEstudiante400() throws Exception {
+        mockMvc.perform(post("/api/prestamos").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"libroId\":10}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("estudianteId y libroId son obligatorios"));
+        verify(prestamoService, never()).registrarPrestamo(anyLong(), anyLong());
+    }
+
+    @Test
+    @DisplayName("POST /api/prestamos con cuerpo null -> 400")
+    void registrarCuerpoNulo400() throws Exception {
+        mockMvc.perform(post("/api/prestamos").contentType(MediaType.APPLICATION_JSON).content("null"))
+                .andExpect(status().isBadRequest());
+        verify(prestamoService, never()).registrarPrestamo(anyLong(), anyLong());
+    }
+
+    @Test
     @DisplayName("PUT /api/prestamos/{id}/devolucion -> 200 DEVUELTO")
     void devolver200() throws Exception {
         Prestamo p = prestamo();
