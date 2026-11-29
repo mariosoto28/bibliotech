@@ -48,15 +48,21 @@ jobs:
           if not os.path.exists(p):
               raise SystemExit("sin reporte")
           r = json.load(open(p))
-          filas = []
+          vistas = {}
           for d in r.get("dependencies", []):
               for v in d.get("vulnerabilities", []) or []:
                   cvss = (v.get("cvssv3") or {}).get("baseScore") or (v.get("cvssv2") or {}).get("score") or ""
-                  filas.append((d["fileName"], v["name"], v.get("severity", ""), cvss))
+                  rangos = []
+                  for s in v.get("vulnerableSoftware", []) or []:
+                      sw = s.get("software", {})
+                      if sw.get("vulnerabilityIdMatched"):
+                          rangos.append(f"{sw.get('id','').split(':')[4] if sw.get('id') else ''} " + " ".join(
+                              f"{k}={sw[k]}" for k in ("versionStartIncluding", "versionStartExcluding", "versionEndIncluding", "versionEndExcluding") if sw.get(k)))
+                  vistas[(d["fileName"], v["name"])] = (v.get("severity", ""), cvss, "; ".join(rangos)[:160], (v.get("description") or "").replace("\n", " ")[:220])
           print(f"Dependencias analizadas: {len(r.get('dependencies', []))}")
-          print(f"Vulnerabilidades: {len(filas)}")
-          for f in sorted(set(filas)):
-              print(" | ".join(str(x) for x in f))
+          print(f"Vulnerabilidades: {len(vistas)}")
+          for (f, cve), (sev, cvss, rango, desc) in sorted(vistas.items()):
+              print(f"{f} | {cve} | {sev} | {cvss} | {rango} | {desc}")
           PY
 
       - name: Publicar reporte OWASP
