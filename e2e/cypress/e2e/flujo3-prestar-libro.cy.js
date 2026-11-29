@@ -17,6 +17,8 @@ describe('Flujo 3 - Prestar un libro y ver bajar sus ejemplares', () => {
     cy.get('[data-cy=registrar-prestamo]').click();
 
     cy.get('[data-cy=mensaje]').should('contain', 'quedan 0 ejemplares');
+    cy.contains('[data-cy=fila-prestamo]', libro.titulo).should('contain', 'ACTIVO');
+    cy.get('[data-cy=select-libro]').should('contain', `${libro.titulo} (0 disp.)`);
     cy.screenshot('flujo3-prestamo-registrado');
 
     // El catalogo refleja la baja del ejemplar y el estado calculado
