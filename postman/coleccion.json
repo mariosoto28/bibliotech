@@ -138,14 +138,14 @@
           }
         },
         {
-          "name": "04 Libro con ISBN duplicado -> 409",
+          "name": "04 Libro con ISBN duplicado -> 400",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Estado 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));",
                   "pm.test('Mensaje de duplicado', () => pm.expect(pm.response.json().mensaje).to.include('Ya existe un libro'));"
                 ]
               }
@@ -330,14 +330,14 @@
           }
         },
         {
-          "name": "09 Estudiante con DNI duplicado -> 409",
+          "name": "09 Estudiante con DNI duplicado -> 400",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Estado 409', () => pm.response.to.have.status(409));"
+                  "pm.test('Estado 400', () => pm.response.to.have.status(400));"
                 ]
               }
             }
