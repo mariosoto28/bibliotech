@@ -1,0 +1,7 @@
+Etiqueta                                   n  prom   p90   p95   max   err% codigos
+Preparacion - POST /api/libros             1    56    56    56    56    0.0 {'201': 1}
+GET /api/libros                         1000     4     6     7    19    0.0 {'200': 1000}
+Preparacion - POST /api/estudiantes       20     9    12    13    14    0.0 {'201': 20}
+POST /api/prestamos                      200    13    16    18   161   14.5 {'201': 171, '409': 29}
+PUT /api/prestamos/{id}/devolucion       171     9    11    12    35    2.3 {'200': 167, '409': 4}
+Total 1392 muestras en 15.1s = 92.4 req/s; errores 2.37%
