@@ -13,6 +13,7 @@ import pe.edu.upeu.bibliotech.dto.PrestamoRequest;
 import pe.edu.upeu.bibliotech.dto.PrestamoResponse;
 import pe.edu.upeu.bibliotech.exception.ReglaNegocioException;
 import pe.edu.upeu.bibliotech.service.PrestamoService;
+import pe.edu.upeu.bibliotech.service.ReintentoConcurrencia;
 
 import java.util.List;
 
@@ -21,9 +22,11 @@ import java.util.List;
 public class PrestamoController {
 
     private final PrestamoService prestamoService;
+    private final ReintentoConcurrencia reintento;
 
-    public PrestamoController(PrestamoService prestamoService) {
+    public PrestamoController(PrestamoService prestamoService, ReintentoConcurrencia reintento) {
         this.prestamoService = prestamoService;
+        this.reintento = reintento;
     }
 
     @GetMapping
@@ -37,11 +40,13 @@ public class PrestamoController {
         if (request == null || request.estudianteId() == null || request.libroId() == null) {
             throw new ReglaNegocioException("estudianteId y libroId son obligatorios");
         }
-        return PrestamoResponse.de(prestamoService.registrarPrestamo(request.estudianteId(), request.libroId()));
+        Long estudianteId = request.estudianteId();
+        Long libroId = request.libroId();
+        return PrestamoResponse.de(reintento.ejecutar(() -> prestamoService.registrarPrestamo(estudianteId, libroId)));
     }
 
     @PutMapping("/{id}/devolucion")
     public PrestamoResponse devolver(@PathVariable Long id) {
-        return PrestamoResponse.de(prestamoService.devolverLibro(id));
+        return PrestamoResponse.de(reintento.ejecutar(() -> prestamoService.devolverLibro(id)));
     }
 }

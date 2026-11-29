@@ -1,0 +1,85 @@
+name: Seguridad
+
+# Escaneo de dependencias del backend (OWASP Dependency-Check y Trivy).
+on:
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: "17 6 * * 1"   # lunes, para detectar CVE nuevos aunque no haya cambios
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  owasp:
+    name: OWASP Dependency-Check (backend)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Cache de la base de datos NVD
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/owasp/dependency-check-data
+          key: nvd-${{ github.run_id }}
+          restore-keys: nvd-
+
+      - name: mvn -Pseguridad verify (sin pruebas)
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: mvn -B -Pseguridad verify -DskipTests -Djacoco.skip=true
+
+      - name: Resumen de hallazgos
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          p = "target/dependency-check-report.json"
+          if not os.path.exists(p):
+              raise SystemExit("sin reporte")
+          r = json.load(open(p))
+          vistas = {}
+          for d in r.get("dependencies", []):
+              for v in d.get("vulnerabilities", []) or []:
+                  cvss = (v.get("cvssv3") or {}).get("baseScore") or (v.get("cvssv2") or {}).get("score") or ""
+                  rangos = []
+                  for s in v.get("vulnerableSoftware", []) or []:
+                      sw = s.get("software", {})
+                      if sw.get("vulnerabilityIdMatched"):
+                          rangos.append(f"{sw.get('id','').split(':')[4] if sw.get('id') else ''} " + " ".join(
+                              f"{k}={sw[k]}" for k in ("versionStartIncluding", "versionStartExcluding", "versionEndIncluding", "versionEndExcluding") if sw.get(k)))
+                  vistas[(d["fileName"], v["name"])] = (v.get("severity", ""), cvss, "; ".join(rangos)[:160], (v.get("description") or "").replace("\n", " ")[:220])
+          print(f"Dependencias analizadas: {len(r.get('dependencies', []))}")
+          print(f"Vulnerabilidades: {len(vistas)}")
+          for (f, cve), (sev, cvss, rango, desc) in sorted(vistas.items()):
+              print(f"{f} | {cve} | {sev} | {cvss} | {rango} | {desc}")
+          PY
+
+      - name: Publicar reporte OWASP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owasp-dependency-check
+          path: |
+            backend/target/dependency-check-report.html
+            backend/target/dependency-check-report.json
+
+  trivy:
+    name: Trivy (dependencias del pom.xml)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Escaneo de dependencias con Trivy (imagen oficial aquasec/trivy)
+        run: |
+          docker run --rm -v "$PWD/backend:/src" -v trivy-cache:/root/.cache aquasec/trivy:0.56.2 \
+            fs --scanners vuln --severity CRITICAL,HIGH,MEDIUM --exit-code 0 --format table /src
