@@ -1,0 +1,36 @@
+package pe.edu.upeu.bibliotech.exception;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import pe.edu.upeu.bibliotech.dto.ErrorResponse;
+
+@RestControllerAdvice
+public class ManejadorErrores {
+
+    @ExceptionHandler(ReglaNegocioException.class)
+    public ResponseEntity<ErrorResponse> reglaNegocio(ReglaNegocioException ex) {
+        return respuesta(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicadoException.class)
+    public ResponseEntity<ErrorResponse> duplicado(DuplicadoException ex) {
+        return respuesta(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(RecursoNoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> noEncontrado(RecursoNoEncontradoException ex) {
+        return respuesta(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> cuerpoInvalido(HttpMessageNotReadableException ex) {
+        return respuesta(HttpStatus.BAD_REQUEST, "El cuerpo de la solicitud no es valido");
+    }
+
+    private ResponseEntity<ErrorResponse> respuesta(HttpStatus status, String mensaje) {
+        return ResponseEntity.status(status).body(new ErrorResponse(status.value(), mensaje));
+    }
+}
