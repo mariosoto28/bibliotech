@@ -73,12 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Escaneo de dependencias con Trivy
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: fs
-          scan-ref: backend
-          scanners: vuln
-          severity: CRITICAL,HIGH,MEDIUM
-          format: table
-          exit-code: "0"
+      - name: Escaneo de dependencias con Trivy (imagen oficial aquasec/trivy)
+        run: |
+          docker run --rm -v "$PWD/backend:/src" -v trivy-cache:/root/.cache aquasec/trivy:0.56.2 \
+            fs --scanners vuln --severity CRITICAL,HIGH,MEDIUM --exit-code 0 --format table /src
