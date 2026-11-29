@@ -1,0 +1,60 @@
+<section>
+  <h2>Préstamos</h2>
+
+  @if (mensaje) { <p class="ok" data-cy="mensaje">{{ mensaje }}</p> }
+  @if (error) { <p class="error" data-cy="error">{{ error }}</p> }
+
+  <div class="columnas">
+    <form [formGroup]="formEstudiante" (ngSubmit)="registrarEstudiante()" class="tarjeta" novalidate>
+      <h3>Registrar estudiante</h3>
+      <label>DNI <input formControlName="dni" maxlength="8" data-cy="dni" /></label>
+      <label>Nombre <input formControlName="nombre" data-cy="nombre" /></label>
+      <button type="submit" data-cy="registrar-estudiante">Registrar estudiante</button>
+    </form>
+
+    <form [formGroup]="formPrestamo" (ngSubmit)="registrarPrestamo()" class="tarjeta" novalidate>
+      <h3>Registrar préstamo</h3>
+      <label>Estudiante
+        <select formControlName="estudianteId" data-cy="select-estudiante">
+          <option [ngValue]="null">-- seleccione --</option>
+          @for (e of estudiantes; track e.id) {
+            <option [ngValue]="e.id">{{ e.dni }} - {{ e.nombre }} ({{ e.estado }})</option>
+          }
+        </select>
+      </label>
+      <label>Libro
+        <select formControlName="libroId" data-cy="select-libro">
+          <option [ngValue]="null">-- seleccione --</option>
+          @for (l of libros; track l.id) {
+            <option [ngValue]="l.id">{{ l.titulo }} ({{ l.ejemplaresDisponibles }} disp.)</option>
+          }
+        </select>
+      </label>
+      <button type="submit" data-cy="registrar-prestamo">Prestar</button>
+    </form>
+  </div>
+
+  <table data-cy="tabla-prestamos">
+    <thead>
+      <tr><th>ID</th><th>Fecha</th><th>Estudiante</th><th>Libro</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (p of prestamos; track p.id) {
+        <tr data-cy="fila-prestamo">
+          <td>{{ p.id }}</td>
+          <td>{{ p.fechaPrestamo }}</td>
+          <td>{{ p.estudianteNombre }}</td>
+          <td>{{ p.libroTitulo }}</td>
+          <td data-cy="estado-prestamo">{{ p.estado }}</td>
+          <td>
+            @if (p.estado === 'ACTIVO') {
+              <button type="button" (click)="devolver(p)" data-cy="devolver">Devolver</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6">No hay préstamos</td></tr>
+      }
+    </tbody>
+  </table>
+</section>
