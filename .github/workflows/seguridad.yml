@@ -1,0 +1,84 @@
+name: Seguridad
+
+# Escaneo de dependencias del backend (OWASP Dependency-Check y Trivy).
+on:
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: "17 6 * * 1"   # lunes, para detectar CVE nuevos aunque no haya cambios
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  owasp:
+    name: OWASP Dependency-Check (backend)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Cache de la base de datos NVD
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/owasp/dependency-check-data
+          key: nvd-${{ github.run_id }}
+          restore-keys: nvd-
+
+      - name: mvn -Pseguridad verify (sin pruebas)
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: mvn -B -Pseguridad verify -DskipTests -Djacoco.skip=true
+
+      - name: Resumen de hallazgos
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          p = "target/dependency-check-report.json"
+          if not os.path.exists(p):
+              raise SystemExit("sin reporte")
+          r = json.load(open(p))
+          filas = []
+          for d in r.get("dependencies", []):
+              for v in d.get("vulnerabilities", []) or []:
+                  cvss = (v.get("cvssv3") or {}).get("baseScore") or (v.get("cvssv2") or {}).get("score") or ""
+                  filas.append((d["fileName"], v["name"], v.get("severity", ""), cvss))
+          print(f"Dependencias analizadas: {len(r.get('dependencies', []))}")
+          print(f"Vulnerabilidades: {len(filas)}")
+          for f in sorted(set(filas)):
+              print(" | ".join(str(x) for x in f))
+          PY
+
+      - name: Publicar reporte OWASP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owasp-dependency-check
+          path: |
+            backend/target/dependency-check-report.html
+            backend/target/dependency-check-report.json
+
+  trivy:
+    name: Trivy (dependencias del pom.xml)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Escaneo de dependencias con Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: backend
+          scanners: vuln
+          severity: CRITICAL,HIGH,MEDIUM
+          format: table
+          exit-code: "0"

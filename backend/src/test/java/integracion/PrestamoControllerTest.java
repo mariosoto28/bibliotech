@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -21,6 +22,7 @@ import pe.edu.upeu.bibliotech.model.Libro;
 import pe.edu.upeu.bibliotech.model.Prestamo;
 import pe.edu.upeu.bibliotech.service.EstudianteService;
 import pe.edu.upeu.bibliotech.service.PrestamoService;
+import pe.edu.upeu.bibliotech.service.ReintentoConcurrencia;
 
 import java.util.List;
 
@@ -37,6 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest({PrestamoController.class, EstudianteController.class})
+@Import(ReintentoConcurrencia.class)
 @ContextConfiguration(classes = BibliotechApplication.class)
 @DisplayName("@WebMvcTest - PrestamoController y EstudianteController")
 class PrestamoControllerTest {
@@ -98,7 +101,7 @@ class PrestamoControllerTest {
     }
 
     @Test
-    @DisplayName("POST /api/prestamos en conflicto de concurrencia -> 409 (H-01)")
+    @DisplayName("POST /api/prestamos con conflicto persistente -> 409 tras los reintentos (H-01/H-03)")
     void registrarConflicto409() throws Exception {
         when(prestamoService.registrarPrestamo(1L, 10L))
                 .thenThrow(new ObjectOptimisticLockingFailureException(Libro.class, 10L));
