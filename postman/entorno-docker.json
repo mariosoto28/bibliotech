@@ -1,0 +1,11 @@
+{
+  "id": "75ffcd0e-9977-493c-b504-df3708138dc3",
+  "name": "BiblioTech docker",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost",
+      "enabled": true
+    }
+  ]
+}

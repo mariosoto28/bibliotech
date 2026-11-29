@@ -10,8 +10,8 @@ frontend/.angular/
 frontend/coverage/
 
 # Cypress
-e2e/cypress/videos/
-e2e/cypress/screenshots/
+e2e/screenshots/
+
 
 # JMeter
 performance/resultados/

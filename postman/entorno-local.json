@@ -1,0 +1,11 @@
+{
+  "id": "b1c32860-f145-4a0e-b17b-d6ae0ce2d438",
+  "name": "BiblioTech local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "enabled": true
+    }
+  ]
+}
