@@ -1,0 +1,16 @@
+-------------------------------------------------------------------------------
+Test set: pe.edu.upeu.bibliotech.integracion.PrestamoConcurrenciaIT
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 7.215 s <<< FAILURE! -- in pe.edu.upeu.bibliotech.integracion.PrestamoConcurrenciaIT
+pe.edu.upeu.bibliotech.integracion.PrestamoConcurrenciaIT.soloUnPrestamoGanaElUltimoEjemplar -- Time elapsed: 0.867 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: solo un prestamo debe registrarse ==> expected: <1> but was: <8>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at pe.edu.upeu.bibliotech.integracion.PrestamoConcurrenciaIT.soloUnPrestamoGanaElUltimoEjemplar(PrestamoConcurrenciaIT.java:80)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+

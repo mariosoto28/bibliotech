@@ -1,0 +1,13 @@
+digraph devolverLibro {
+  graph [rankdir=TB, fontname="Helvetica", label="devolverLibro()  -  V(G) = 3", labelloc=t, fontsize=16];
+  node  [shape=circle, fontname="Helvetica", fontsize=13, width=0.45, fixedsize=true, style=filled, fillcolor="#ffffff"];
+  edge  [fontname="Helvetica", fontsize=10];
+  7 [shape=doublecircle, width=0.4];
+  2 [fillcolor="#dbe7ff"]; 4 [fillcolor="#dbe7ff"];
+  1 -> 2;
+  2 -> 3 [label="D1: no existe"];
+  2 -> 4 [label="existe"];
+  4 -> 5 [label="D2: no ACTIVO"];
+  4 -> 6 [label="ACTIVO"];
+  3 -> 7; 5 -> 7; 6 -> 7;
+}

@@ -1,0 +1,17 @@
+digraph registrarPrestamo {
+  graph [rankdir=TB, fontname="Helvetica", label="registrarPrestamo()  -  V(G) = 5", labelloc=t, fontsize=16];
+  node  [shape=circle, fontname="Helvetica", fontsize=13, width=0.45, fixedsize=true, style=filled, fillcolor="#ffffff"];
+  edge  [fontname="Helvetica", fontsize=10];
+  1; 3; 5; 7; 9; 10; 11 [shape=doublecircle, width=0.4];
+  2 [fillcolor="#dbe7ff"]; 4 [fillcolor="#dbe7ff"]; 6 [fillcolor="#dbe7ff"]; 8 [fillcolor="#dbe7ff"];
+  1 -> 2;
+  2 -> 3  [label="D1: no existe"];
+  2 -> 4  [label="existe"];
+  4 -> 5  [label="D2: ejemplares <= 0"];
+  4 -> 6  [label="> 0"];
+  6 -> 7  [label="D3: no ACTIVO"];
+  6 -> 8  [label="ACTIVO"];
+  8 -> 9  [label="D4: >= 3 activos"];
+  8 -> 10 [label="< 3"];
+  3 -> 11; 5 -> 11; 7 -> 11; 9 -> 11; 10 -> 11;
+}
