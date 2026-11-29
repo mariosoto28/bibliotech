@@ -1,0 +1,23 @@
+pom.xml (pom)
+=============
+Total: 4 (MEDIUM: 0, HIGH: 4, CRITICAL: 0)
+
+┌───────────────────────────────────────────────────────┬────────────────┬──────────┬────────┬───────────────────┬───────────────┬────────────────────────────────────────────────────────────┐
+│                        Library                        │ Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                           Title                            │
+├───────────────────────────────────────────────────────┼────────────────┼──────────┼────────┼───────────────────┼───────────────┼────────────────────────────────────────────────────────────┤
+│ org.postgresql:postgresql                             │ CVE-2025-49146 │ HIGH     │ fixed  │ 42.7.4            │ 42.7.7        │ pgjdbc: pgjdbc insecure authentication in channel binding  │
+│                                                       │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2025-49146                 │
+│                                                       ├────────────────┤          │        │                   ├───────────────┼────────────────────────────────────────────────────────────┤
+│                                                       │ CVE-2026-42198 │          │        │                   │ 42.7.11       │ jdbc.postgresql.org: pgjdbc: Client-side Denial of Service │
+│                                                       │                │          │        │                   │               │ via malicious SCRAM-SHA-256 authentication                 │
+│                                                       │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-42198                 │
+│                                                       ├────────────────┤          │        │                   ├───────────────┼────────────────────────────────────────────────────────────┤
+│                                                       │ CVE-2026-54291 │          │        │                   │ 42.7.12       │ org.postgresql/postgresql: com.ongres.scram/scram-client:  │
+│                                                       │                │          │        │                   │               │ pgjdbc: Man-in-the-middle protection bypass via            │
+│                                                       │                │          │        │                   │               │ SCRAM-SHA-256-PLUS downgrade                               │
+│                                                       │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-54291                 │
+├───────────────────────────────────────────────────────┼────────────────┤          │        ├───────────────────┼───────────────┼────────────────────────────────────────────────────────────┤
+│ org.springframework.boot:spring-boot-starter-actuator │ CVE-2026-22733 │          │        │ 3.3.5             │ 4.0.4, 3.5.12 │ Spring Boot has an Authentication Bypass under Actuator    │
+│                                                       │                │          │        │                   │               │ CloudFoundry endpoints                                     │
+│                                                       │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-22733                 │
+└───────────────────────────────────────────────────────┴────────────────┴──────────┴────────┴───────────────────┴───────────────┴────────────────────────────────────────────────────────────┘
