@@ -90,3 +90,32 @@ jobs:
           name: cobertura-frontend
           path: frontend/coverage/frontend/
 
+  docker:
+    name: Docker - compose up y pruebas de API
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Variables de entorno de prueba (.env a partir de .env.example)
+        run: |
+          cp .env.example .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=ci-${{ github.run_id }}/" .env
+
+      - name: docker compose up -d --build
+        run: docker compose up -d --build --wait --wait-timeout 180
+
+      - name: docker compose ps
+        run: docker compose ps
+
+      - name: Newman contra el sistema levantado (frontend nginx -> backend -> PostgreSQL)
+        run: npx --yes newman@6.2.1 run postman/coleccion.json -e postman/entorno-docker.json
+
+      - name: Logs si algo falla
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Apagar
+        if: always()
+        run: docker compose down -v
+
