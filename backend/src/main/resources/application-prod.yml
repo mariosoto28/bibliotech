@@ -1,0 +1,25 @@
+# Perfil prod: SIN valores por defecto. Todo llega por variables de entorno / GitHub Secrets.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+
+bibliotech:
+  cors:
+    origenes: ${CORS_ORIGENES}
+
+logging:
+  level:
+    root: INFO
