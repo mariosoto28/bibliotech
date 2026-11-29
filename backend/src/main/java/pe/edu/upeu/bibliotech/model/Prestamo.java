@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.LocalDate;
 
@@ -35,6 +36,10 @@ public class Prestamo {
     @ManyToOne(optional = false)
     @JoinColumn(name = "libro_id", nullable = false)
     private Libro libro;
+
+    /** Bloqueo optimista (hallazgo H-01): evita que dos transacciones presten o devuelvan a la vez. */
+    @Version
+    private Long version;
 
     public Prestamo() {
     }

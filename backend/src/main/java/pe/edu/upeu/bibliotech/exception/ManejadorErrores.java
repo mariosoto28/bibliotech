@@ -1,5 +1,6 @@
 package pe.edu.upeu.bibliotech.exception;
 
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -23,6 +24,12 @@ public class ManejadorErrores {
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<ErrorResponse> noEncontrado(RecursoNoEncontradoException ex) {
         return respuesta(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    /** Hallazgo H-01: otra transaccion modifico el mismo libro o prestamo al mismo tiempo. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> concurrencia(OptimisticLockingFailureException ex) {
+        return respuesta(HttpStatus.CONFLICT, "El registro fue modificado por otra operacion, intente nuevamente");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.web.servlet.MockMvc;
 import pe.edu.upeu.bibliotech.controller.EstudianteController;
 import pe.edu.upeu.bibliotech.controller.PrestamoController;
@@ -91,6 +92,18 @@ class PrestamoControllerTest {
 
         mockMvc.perform(put("/api/prestamos/99/devolucion"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("POST /api/prestamos en conflicto de concurrencia -> 409 (H-01)")
+    void registrarConflicto409() throws Exception {
+        when(prestamoService.registrarPrestamo(1L, 10L))
+                .thenThrow(new ObjectOptimisticLockingFailureException(Libro.class, 10L));
+
+        mockMvc.perform(post("/api/prestamos").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"estudianteId\":1,\"libroId\":10}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensaje").value("El registro fue modificado por otra operacion, intente nuevamente"));
     }
 
     @Test

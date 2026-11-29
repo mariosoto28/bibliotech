@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "libros")
@@ -26,6 +27,10 @@ public class Libro {
 
     @Column(name = "ejemplares_disponibles", nullable = false)
     private Integer ejemplaresDisponibles;
+
+    /** Bloqueo optimista (hallazgo H-01): evita que dos transacciones presten o devuelvan a la vez. */
+    @Version
+    private Long version;
 
     public Libro() {
     }
