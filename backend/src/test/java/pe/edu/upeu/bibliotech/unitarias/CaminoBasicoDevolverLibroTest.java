@@ -47,7 +47,7 @@ class CaminoBasicoDevolverLibroTest {
     }
 
     @Test
-    @DisplayName("Camino 1: 1-2-3 (D1 falso: el prestamo no existe)")
+    @DisplayName("Camino 1: 1-2-3-7 (D1 falso: el prestamo no existe)")
     void camino1_prestamoNoExiste() {
         // Arrange
         when(prestamoRepository.findById(99L)).thenReturn(Optional.empty());
@@ -59,7 +59,7 @@ class CaminoBasicoDevolverLibroTest {
     }
 
     @Test
-    @DisplayName("Camino 2: 1-2-4-5 (D2 falso: el prestamo ya fue DEVUELTO)")
+    @DisplayName("Camino 2: 1-2-4-5-7 (D2 falso: el prestamo ya fue DEVUELTO)")
     void camino2_prestamoYaDevuelto() {
         // Arrange
         Prestamo prestamo = prestamoActivo();
@@ -73,7 +73,7 @@ class CaminoBasicoDevolverLibroTest {
     }
 
     @Test
-    @DisplayName("Camino 3: 1-2-4-6 (D1 y D2 verdaderas: devolucion exitosa)")
+    @DisplayName("Camino 3: 1-2-4-6-7 (D1 y D2 verdaderas: devolucion exitosa)")
     void camino3_devolucionExitosa() {
         // Arrange
         Prestamo prestamo = prestamoActivo();

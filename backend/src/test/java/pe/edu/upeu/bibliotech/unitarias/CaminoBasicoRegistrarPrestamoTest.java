@@ -51,7 +51,7 @@ class CaminoBasicoRegistrarPrestamoTest {
     }
 
     @Test
-    @DisplayName("Camino 1: 1-2-3 (D1 falso: el libro no existe)")
+    @DisplayName("Camino 1: 1-2-3-11 (D1 falso: el libro no existe)")
     void camino1_libroNoExiste() {
         // Arrange
         when(libroRepository.findById(10L)).thenReturn(Optional.empty());
@@ -63,7 +63,7 @@ class CaminoBasicoRegistrarPrestamoTest {
     }
 
     @Test
-    @DisplayName("Camino 2: 1-2-4-5 (D2 falso: sin ejemplares)")
+    @DisplayName("Camino 2: 1-2-4-5-11 (D2 falso: sin ejemplares)")
     void camino2_sinEjemplares() {
         // Arrange
         libro.setEjemplaresDisponibles(0);
@@ -76,7 +76,7 @@ class CaminoBasicoRegistrarPrestamoTest {
     }
 
     @Test
-    @DisplayName("Camino 3: 1-2-4-6-7 (D3 falso: estudiante INACTIVO)")
+    @DisplayName("Camino 3: 1-2-4-6-7-11 (D3 falso: estudiante INACTIVO)")
     void camino3_estudianteInactivo() {
         // Arrange
         estudiante.setEstado(EstadoEstudiante.INACTIVO);
@@ -90,7 +90,7 @@ class CaminoBasicoRegistrarPrestamoTest {
     }
 
     @Test
-    @DisplayName("Camino 4: 1-2-4-6-8-9 (D4 falso: ya tiene 3 prestamos activos)")
+    @DisplayName("Camino 4: 1-2-4-6-8-9-11 (D4 falso: ya tiene 3 prestamos activos)")
     void camino4_limiteDePrestamos() {
         // Arrange
         when(libroRepository.findById(10L)).thenReturn(Optional.of(libro));
@@ -104,7 +104,7 @@ class CaminoBasicoRegistrarPrestamoTest {
     }
 
     @Test
-    @DisplayName("Camino 5: 1-2-4-6-8-10 (todas verdaderas: prestamo registrado)")
+    @DisplayName("Camino 5: 1-2-4-6-8-10-11 (todas verdaderas: prestamo registrado)")
     void camino5_prestamoExitoso() {
         // Arrange (borde: 2 prestamos activos todavia permite prestar)
         when(libroRepository.findById(10L)).thenReturn(Optional.of(libro));
