@@ -81,9 +81,9 @@ describe('LibrosComponent (Pantalla 1 - TestBed)', () => {
     expect(servicio.listar).toHaveBeenCalledTimes(2);
   });
 
-  it('muestra el mensaje del backend si el ISBN esta duplicado (409)', () => {
+  it('muestra el mensaje del backend si el ISBN esta duplicado (400)', () => {
     servicio.registrar.and.returnValue(
-      throwError(() => new HttpErrorResponse({ status: 409, error: { status: 409, mensaje: 'Ya existe un libro con el ISBN 978-1' } })),
+      throwError(() => new HttpErrorResponse({ status: 400, error: { status: 400, mensaje: 'Ya existe un libro con el ISBN 978-1' } })),
     );
     component.form.setValue({ isbn: '978-1', titulo: 'X', autor: 'Y', ejemplaresDisponibles: 1 });
 
