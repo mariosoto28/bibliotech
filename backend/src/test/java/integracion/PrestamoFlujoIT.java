@@ -1,5 +1,6 @@
-package pe.edu.upeu.bibliotech.integracion;
+package integracion;
 
+import pe.edu.upeu.bibliotech.BibliotechApplication;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @SpringBootTest del flujo completo con base de datos H2 de prueba (perfil test).
  * Los datos se crean en @BeforeEach: no dependen de datos manuales.
  */
-@SpringBootTest
+@SpringBootTest(classes = BibliotechApplication.class)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @DisplayName("@SpringBootTest - Flujo de prestamo y devolucion")

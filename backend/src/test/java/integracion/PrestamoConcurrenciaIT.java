@@ -1,5 +1,6 @@
-package pe.edu.upeu.bibliotech.integracion;
+package integracion;
 
+import pe.edu.upeu.bibliotech.BibliotechApplication;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Varios estudiantes intentan prestar a la vez un libro con 1 ejemplar:
  * solo uno debe lograrlo y los ejemplares nunca deben quedar negativos.
  */
-@SpringBootTest
+@SpringBootTest(classes = BibliotechApplication.class)
 @ActiveProfiles("test")
 @DisplayName("@SpringBootTest - Concurrencia en el ultimo ejemplar")
 class PrestamoConcurrenciaIT {

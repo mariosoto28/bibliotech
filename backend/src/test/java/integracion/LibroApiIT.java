@@ -1,5 +1,6 @@
-package pe.edu.upeu.bibliotech.integracion;
+package integracion;
 
+import pe.edu.upeu.bibliotech.BibliotechApplication;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(classes = BibliotechApplication.class)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @DisplayName("@SpringBootTest - Registro de libros y estudiantes contra H2")
@@ -38,7 +39,7 @@ class LibroApiIT {
     }
 
     @Test
-    @DisplayName("Registrar un libro y verlo en la lista; el ISBN repetido devuelve 409")
+    @DisplayName("Registrar un libro y verlo en la lista; el ISBN repetido devuelve 400")
     void registrarYListar() throws Exception {
         String body = "{\"isbn\":\"978-IT-2\",\"titulo\":\"DDD\",\"autor\":\"Evans\",\"ejemplaresDisponibles\":0}";
         mockMvc.perform(post("/api/libros").contentType(MediaType.APPLICATION_JSON).content(body))
@@ -51,18 +52,18 @@ class LibroApiIT {
                 .andExpect(jsonPath("$[0].isbn").value("978-IT-2"));
 
         mockMvc.perform(post("/api/libros").contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isConflict());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
-    @DisplayName("Registrar estudiante queda ACTIVO; DNI repetido -> 409; DNI invalido -> 400")
+    @DisplayName("Registrar estudiante queda ACTIVO; DNI repetido -> 400; DNI invalido -> 400")
     void registrarEstudiante() throws Exception {
         String body = "{\"dni\":\"71234567\",\"nombre\":\"Luis\"}";
         mockMvc.perform(post("/api/estudiantes").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estado").value("ACTIVO"));
         mockMvc.perform(post("/api/estudiantes").contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isConflict());
+                .andExpect(status().isBadRequest());
         mockMvc.perform(post("/api/estudiantes").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"dni\":\"123\",\"nombre\":\"Luis\"}"))
                 .andExpect(status().isBadRequest());

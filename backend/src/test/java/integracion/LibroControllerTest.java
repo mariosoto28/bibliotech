@@ -1,11 +1,13 @@
-package pe.edu.upeu.bibliotech.integracion;
+package integracion;
 
+import pe.edu.upeu.bibliotech.BibliotechApplication;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import pe.edu.upeu.bibliotech.controller.LibroController;
 import pe.edu.upeu.bibliotech.dto.LibroRequest;
@@ -27,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** @WebMvcTest + MockMvc sobre el controlador de libros (Sesion 4). */
 @WebMvcTest(LibroController.class)
+@ContextConfiguration(classes = BibliotechApplication.class)
 @DisplayName("@WebMvcTest - LibroController")
 class LibroControllerTest {
 
@@ -84,14 +87,15 @@ class LibroControllerTest {
     }
 
     @Test
-    @DisplayName("POST /api/libros con ISBN duplicado -> 409")
-    void registrar409() throws Exception {
+    @DisplayName("POST /api/libros con ISBN duplicado -> 400")
+    void registrarDuplicado400() throws Exception {
         when(libroService.registrar(any(LibroRequest.class)))
                 .thenThrow(new DuplicadoException("Ya existe un libro con el ISBN 978-1"));
 
         mockMvc.perform(post("/api/libros").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"isbn\":\"978-1\",\"titulo\":\"T\",\"autor\":\"A\",\"ejemplaresDisponibles\":1}"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("Ya existe un libro con el ISBN 978-1"));
     }
 
     @Test

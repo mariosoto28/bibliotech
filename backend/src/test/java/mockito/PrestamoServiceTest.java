@@ -1,4 +1,4 @@
-package pe.edu.upeu.bibliotech.mockito;
+package mockito;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

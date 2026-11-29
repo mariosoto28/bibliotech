@@ -1,11 +1,13 @@
-package pe.edu.upeu.bibliotech.integracion;
+package integracion;
 
+import pe.edu.upeu.bibliotech.BibliotechApplication;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.web.servlet.MockMvc;
 import pe.edu.upeu.bibliotech.controller.EstudianteController;
@@ -35,6 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest({PrestamoController.class, EstudianteController.class})
+@ContextConfiguration(classes = BibliotechApplication.class)
 @DisplayName("@WebMvcTest - PrestamoController y EstudianteController")
 class PrestamoControllerTest {
 

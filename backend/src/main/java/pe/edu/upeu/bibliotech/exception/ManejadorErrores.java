@@ -18,7 +18,8 @@ public class ManejadorErrores {
 
     @ExceptionHandler(DuplicadoException.class)
     public ResponseEntity<ErrorResponse> duplicado(DuplicadoException ex) {
-        return respuesta(HttpStatus.CONFLICT, ex.getMessage());
+        // RN-01 / RN-02: un ISBN o DNI repetido es un dato invalido -> 400 (segun la tabla de la API)
+        return respuesta(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     @ExceptionHandler(RecursoNoEncontradoException.class)
