@@ -46,4 +46,6 @@ Un PR se aprueba si cumple todo lo siguiente:
 | #7 | feature/docker | Dockerfiles multi-stage y Compose |
 | #8 | feature/cd-despliegue | cd.yml: GHCR y Render |
 | #9 | feature/rendimiento-seguridad | JMeter, OWASP/Trivy y reintento (H-03) |
-| #10 | feature/docs-u2 | Documentación de la Unidad 2 |
+| #10 | feature/cobertura | Mejora de cobertura a partir del reporte JaCoCo |
+| #11 | feature/docs-u2 | Documentación de la Unidad 2 |
+| #12 | develop → main | Release v1.0.0 |
