@@ -1,6 +1,7 @@
 package unitarias;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import pe.edu.upeu.bibliotech.model.EstadoLibro;
@@ -23,6 +24,19 @@ class LibroEstadoTest {
 
         // Assert
         assertEquals(esperado, estado);
+    }
+
+    @Test
+    @DisplayName("Ejemplares nulos se consideran NO_DISPONIBLE (rama no cubierta en JaCoCo)")
+    void ejemplaresNulos() {
+        // Arrange
+        Libro libro = new Libro("978-1", "T", "A", null);
+
+        // Act
+        EstadoLibro estado = libro.getEstado();
+
+        // Assert
+        assertEquals(EstadoLibro.NO_DISPONIBLE, estado);
     }
 
     @ParameterizedTest(name = "prestar desde {0} deja {1}")

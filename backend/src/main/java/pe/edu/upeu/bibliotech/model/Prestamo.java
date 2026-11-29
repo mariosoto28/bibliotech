@@ -54,11 +54,8 @@ public class Prestamo {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public LocalDate getFechaPrestamo() { return fechaPrestamo; }
-    public void setFechaPrestamo(LocalDate fechaPrestamo) { this.fechaPrestamo = fechaPrestamo; }
     public EstadoPrestamo getEstado() { return estado; }
     public void setEstado(EstadoPrestamo estado) { this.estado = estado; }
     public Estudiante getEstudiante() { return estudiante; }
-    public void setEstudiante(Estudiante estudiante) { this.estudiante = estudiante; }
     public Libro getLibro() { return libro; }
-    public void setLibro(Libro libro) { this.libro = libro; }
 }
