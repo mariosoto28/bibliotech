@@ -1,0 +1,92 @@
+$ newman run postman/coleccion.json -e postman/entorno-produccion.json
+  (baseUrl = https://bibliotech-web-m4px.onrender.com)
+
+❏ Libros (RN-01)
+↳ 01 Registrar libro valido -> 201
+   POST https://bibliotech-web-m4px.onrender.com/api/libros [201 Created, 583B, 781ms]
+   ✓  Estado 201
+   ✓  Devuelve id e ISBN enviado
+   ✓  Estado calculado DISPONIBLE
+   ✓  Tiempo de respuesta < 3000 ms
+↳ 02 Libro con ISBN vacio -> 400
+   POST https://bibliotech-web-m4px.onrender.com/api/libros [400 Bad Request, 505B, 576ms]
+   ✓  Estado 400
+   ✓  Mensaje de ISBN obligatorio
+↳ 03 Libro con ejemplares negativos -> 400
+   POST https://bibliotech-web-m4px.onrender.com/api/libros [400 Bad Request, 527B, 531ms]
+   ✓  Estado 400
+   ✓  Mensaje de ejemplares
+↳ 04 Libro con ISBN duplicado -> 400
+   POST https://bibliotech-web-m4px.onrender.com/api/libros [400 Bad Request, 530B, 543ms]
+   ✓  Estado 400
+   ✓  Mensaje de duplicado
+↳ 05 Listar libros -> 200
+   GET https://bibliotech-web-m4px.onrender.com/api/libros [200 OK, 712B, 487ms]
+   ✓  Estado 200
+   ✓  Es un arreglo
+   ✓  Incluye el libro registrado
+↳ 06 Libro inexistente -> 404
+   GET https://bibliotech-web-m4px.onrender.com/api/libros/999999 [404 Not Found, 513B, 536ms]
+   ✓  Estado 404
+   ✓  Cuerpo con status 404
+❏ Estudiantes (RN-02)
+↳ 07 Registrar estudiante -> 201 ACTIVO
+   POST https://bibliotech-web-m4px.onrender.com/api/estudiantes [201 Created, 517B, 490ms]
+   ✓  Estado 201
+   ✓  Estado inicial ACTIVO
+↳ 08 Estudiante con DNI invalido -> 400
+   POST https://bibliotech-web-m4px.onrender.com/api/estudiantes [400 Bad Request, 522B, 576ms]
+   ✓  Estado 400
+   ✓  Mensaje de DNI
+↳ 09 Estudiante con DNI duplicado -> 400
+   POST https://bibliotech-web-m4px.onrender.com/api/estudiantes [400 Bad Request, 526B, 474ms]
+   ✓  Estado 400
+❏ Prestamos (RN-03 y RN-04)
+↳ 10 Registrar prestamo -> 201 y baja un ejemplar
+   POST https://bibliotech-web-m4px.onrender.com/api/prestamos [201 Created, 621B, 563ms]
+   ✓  Estado 201
+   ✓  Prestamo ACTIVO
+   ✓  Ejemplares bajan de 1 a 0
+↳ 11 Prestamo sin ejemplares -> 400
+   POST https://bibliotech-web-m4px.onrender.com/api/prestamos [400 Bad Request, 523B, 671ms]
+   ✓  Estado 400
+   ✓  Mensaje sin ejemplares
+↳ 12 Prestamo de libro inexistente -> 404
+   POST https://bibliotech-web-m4px.onrender.com/api/prestamos [404 Not Found, 499B, 758ms]
+   ✓  Estado 404
+   ✓  Mensaje libro no existe
+↳ 13 Devolver libro -> 200 DEVUELTO
+   PUT https://bibliotech-web-m4px.onrender.com/api/prestamos/2/devolucion [200 OK, 618B, 637ms]
+   ✓  Estado 200
+   ✓  Prestamo DEVUELTO
+   ✓  Ejemplar restituido
+↳ 14 Devolver dos veces -> 400
+   PUT https://bibliotech-web-m4px.onrender.com/api/prestamos/2/devolucion [400 Bad Request, 510B, 539ms]
+   ✓  Estado 400
+   ✓  Mensaje ya devuelto
+↳ 15 Prestamo con estudiante inexistente -> 400
+   POST https://bibliotech-web-m4px.onrender.com/api/prestamos [400 Bad Request, 523B, 659ms]
+   ✓  Estado 400
+   ✓  Mensaje estudiante
+↳ 16 Devolver prestamo inexistente -> 404
+   PUT https://bibliotech-web-m4px.onrender.com/api/prestamos/999999/devolucion [404 Not Found, 502B, 602ms]
+   ✓  Estado 404
+┌─────────────────────────┬────────────────────┬────────────────────┐
+│                         │           executed │             failed │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              iterations │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│                requests │                 16 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│            test-scripts │                 16 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│      prerequest-scripts │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              assertions │                 35 │                  0 │
+├─────────────────────────┴────────────────────┴────────────────────┤
+│ total run duration: 9.6s                                          │
+├───────────────────────────────────────────────────────────────────┤
+│ total data received: 1.47kB (approx)                              │
+├───────────────────────────────────────────────────────────────────┤
+│ average response time: 588ms [min: 474ms, max: 781ms, s.d.: 88ms] │
+└───────────────────────────────────────────────────────────────────┘

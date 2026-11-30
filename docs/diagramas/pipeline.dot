@@ -1,0 +1,33 @@
+digraph pipeline {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.45, label="Pipeline CI/CD de BiblioTech: del commit al despliegue", labelloc=t, fontsize=16, pad=0.3];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#ffffff", color="#1f3a68", penwidth=1.3];
+  edge  [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  subgraph cluster_dev { label="Desarrollo (Git Flow)"; style="rounded,dashed"; color="#999999"; fontsize=11;
+    commit [label="commit\nfeature/*\n(Git)"];
+    pr [label="Pull request\na develop\n(GitHub)"];
+  }
+  subgraph cluster_ci { label="Integración continua: ci.yml (GitHub Actions)"; style="rounded,filled"; fillcolor="#eef3fb"; color="#1f3a68"; fontsize=11;
+    be [label="Backend\nmvn verify\nJUnit · Mockito · MockMvc\n@SpringBootTest · JaCoCo 80 %"];
+    fe [label="Frontend\nnpm ci · ng test\nng build"];
+    sonar [label="SonarCloud\nquality gate"];
+    dk [label="Docker\ncompose up --build\nNewman (API)"];
+    sec [label="Seguridad: seguridad.yml\nOWASP Dependency-Check\nTrivy"];
+  }
+  subgraph cluster_cd { label="Entrega continua: cd.yml (GitHub Actions)"; style="rounded,filled"; fillcolor="#edf8ef"; color="#1b7a3a"; fontsize=11;
+    ver [label="Versión\nv1.0.0 (pom.xml)"];
+    img [label="Build multi-stage\ny push a GHCR\nv1.0.0 · latest · sha"];
+    dep [label="Deploy hooks\nRender (Secrets)"];
+    smoke [label="Prueba de humo\nHTTPS /api/libros"];
+  }
+  prod [label="Producción (Render)\nfrontend nginx ⇄ backend\nPostgreSQL · HTTPS", fillcolor="#fff6e0", color="#b07a00"];
+
+  commit -> pr;
+  pr -> be; pr -> fe; pr -> sec;
+  be -> sonar;
+  be -> dk; fe -> dk;
+  dk -> merge [style=invis];
+  merge [label="Merge a develop\n→ release PR a main\n(main protegida)", fillcolor="#f4f4f4"];
+  sonar -> merge; dk -> merge;
+  merge -> ver -> img -> dep -> smoke -> prod;
+}

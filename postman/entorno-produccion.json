@@ -1,0 +1,16 @@
+{
+  "id": "2fbd6172-e88f-4a4b-a735-57b8c105d72e",
+  "name": "BiblioTech produccion (Render)",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://bibliotech-web-m4px.onrender.com",
+      "enabled": true
+    },
+    {
+      "key": "maxMs",
+      "value": "3000",
+      "enabled": true
+    }
+  ]
+}
