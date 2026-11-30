@@ -117,17 +117,22 @@ jobs:
           curl -fsS -X POST "$HOOK&imgURL=$(jq -rn --arg v "$IMAGEN" '$v|@uri')" -o /dev/null
           echo "Frontend -> $IMAGEN"
 
-      - name: Prueba de humo por HTTPS (frontend -> backend)
+      - name: Prueba de humo por HTTPS (frontend -> backend, como un navegador)
         env:
           URL: ${{ vars.URL_FRONTEND }}
         run: |
           sleep 45
           for i in $(seq 1 30); do
-            if curl -fsS "$URL/api/libros" -o /dev/null; then
-              echo "OK: $URL/api/libros responde por HTTPS a traves del frontend"
-              curl -fsS -o /dev/null -w "Frontend: %{http_code}\n" "$URL/libros"
-              exit 0
-            fi
+            if curl -fsS "$URL/api/libros" -o /dev/null; then break; fi
             echo "Esperando frontend ($i)..."; sleep 15
           done
-          echo "La prueba de humo fallo"; exit 1
+          curl -fsS -o /dev/null -w "GET  /libros     -> %{http_code}\n" "$URL/libros"
+          curl -fsS -o /dev/null -w "GET  /api/libros -> %{http_code}\n" "$URL/api/libros"
+          # H-05: el navegador envia Origin; si CORS_ORIGENES no coincide con la URL del frontend, el backend responde 403
+          ISBN="HUMO-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          CODE=$(curl -sS -o /tmp/humo.json -w "%{http_code}" -X POST "$URL/api/libros" \
+            -H "Content-Type: application/json" -H "Origin: $URL" \
+            -d "{\"isbn\":\"$ISBN\",\"titulo\":\"Prueba de humo\",\"autor\":\"CD\",\"ejemplaresDisponibles\":0}")
+          echo "POST /api/libros (Origin: $URL) -> $CODE"
+          test "$CODE" = "201" || { cat /tmp/humo.json; echo "La prueba de humo fallo"; exit 1; }
+          echo "OK: sistema desplegado por HTTPS y el frontend consume al backend"
