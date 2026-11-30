@@ -112,6 +112,8 @@ bibliotech/
 
 ## Documentación
 
+**Informes (PDF):** [Unidad 1](docs/informes/informe-unidad-1.pdf) · [Unidad 2](docs/informes/informe-unidad-2.pdf) · [Índice de evidencias](docs/evidencias/README.md)
+
 **Unidad 1**
 - [Estrategia de pruebas](docs/estrategia-pruebas.md)
 - [Método del camino básico](docs/camino-basico.md)

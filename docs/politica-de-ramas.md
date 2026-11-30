@@ -47,5 +47,6 @@ Un PR se aprueba si cumple todo lo siguiente:
 | #8 | feature/cd-despliegue | cd.yml: GHCR y Render |
 | #9 | feature/rendimiento-seguridad | JMeter, OWASP/Trivy y reintento (H-03) |
 | #10 | feature/cobertura | Mejora de cobertura a partir del reporte JaCoCo |
-| #11 | feature/docs-u2 | Documentación de la Unidad 2 |
-| #12 | develop → main | Release v1.0.0 |
+| #11 | develop → main | Release v1.0.0 (publica las imágenes) |
+| #12 | feature/docs-u2 | Documentación de la Unidad 2, despliegue en producción e informes |
+| #13 | develop → main | Release de la documentación y la prueba de humo |
