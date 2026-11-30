@@ -31,7 +31,7 @@
                   "const b = pm.response.json();",
                   "pm.test('Devuelve id e ISBN enviado', () => { pm.expect(b.id).to.be.a('number'); pm.expect(b.isbn).to.eql(pm.collectionVariables.get('isbn')); });",
                   "pm.test('Estado calculado DISPONIBLE', () => pm.expect(b.estado).to.eql('DISPONIBLE'));",
-                  "pm.test('Tiempo de respuesta < 1000 ms', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+                  "const maxMs = Number(pm.environment.get('maxMs') || pm.collectionVariables.get('maxMs') || 1000);\npm.test('Tiempo de respuesta < ' + maxMs + ' ms', () => pm.expect(pm.response.responseTime).to.be.below(maxMs));",
                   "pm.collectionVariables.set('libroId', b.id);"
                 ]
               }
@@ -662,6 +662,10 @@
     {
       "key": "prestamoId",
       "value": ""
+    },
+    {
+      "key": "maxMs",
+      "value": "1000"
     }
   ]
 }
