@@ -39,6 +39,24 @@ Flujo automático tras integrar en `main` (`cd.yml`):
 → 3. `desplegar`: deploy hook del backend con `imgURL=…:sha-xxxx`, espera `/actuator/health = UP`,
 deploy hook del frontend, y **prueba de humo** `GET https://<frontend>/api/libros` (frontend → backend → BD).
 
+### Despliegue real
+
+| Componente | URL (HTTPS) | Origen |
+|---|---|---|
+| Frontend | https://bibliotech-web-m4px.onrender.com | `ghcr.io/mariosoto28/bibliotech-frontend` |
+| Backend | https://bibliotech-api-smlx.onrender.com (`/actuator/health`, `/api/libros`) | `ghcr.io/mariosoto28/bibliotech-backend` |
+| Base de datos | PostgreSQL 18 administrado (red interna de Render, región Oregon) | — |
+
+Render agrega un sufijo al subdominio (`-m4px`, `-smlx`). Por eso las URL se guardan en las variables
+`URL_FRONTEND` y `URL_BACKEND` de GitHub y en `CORS_ORIGENES` del backend, en lugar de estar fijas en el código.
+
+### Hallazgos del despliegue
+
+| Id | Qué pasó | Causa | Acción |
+|---|---|---|---|
+| H-04 | Newman contra producción: 1 de 35 aserciones falló (la primera escritura tardó 1994 ms; el umbral era 1000 ms). | Instancia gratuita de Render en Oregon: la primera escritura llega en frío y suma la latencia de red. | El umbral de tiempo pasó a ser una variable (`maxMs`): 1000 ms en local y Docker, 3000 ms en `postman/entorno-produccion.json`. Resultado: 35/35, promedio 588 ms. |
+| H-05 | Desde el navegador, `POST /api/libros` en producción respondía **403**; con Newman funcionaba. | El navegador envía la cabecera `Origin` y el backend tenía `CORS_ORIGENES` con la URL prevista (`bibliotech-web.onrender.com`), no con la real con sufijo. Newman no envía `Origin`, por eso no lo detectó. | Se corrigió `CORS_ORIGENES` y se redesplegó. La prueba de humo de `cd.yml` ahora hace un `POST` con `Origin` del frontend, como un navegador, para detectar este error en cada despliegue. |
+
 ## Secretos y configuración
 
 | Nombre | Dónde vive | Tipo | Uso |

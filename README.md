@@ -40,8 +40,8 @@ de concurrencia del hallazgo H-01 (dos préstamos simultáneos del último ejemp
 
 ## Sistema desplegado
 
-- **Frontend (HTTPS):** URL_FRONTEND_PENDIENTE
-- **API (HTTPS):** URL_BACKEND_PENDIENTE/api/libros
+- **Frontend (HTTPS):** https://bibliotech-web-m4px.onrender.com
+- **API (HTTPS):** https://bibliotech-api-smlx.onrender.com/api/libros
 - **Imágenes:** `ghcr.io/mariosoto28/bibliotech-backend:v1.0.0` y `ghcr.io/mariosoto28/bibliotech-frontend:v1.0.0`
 
 ## Con Docker (todo el sistema)
